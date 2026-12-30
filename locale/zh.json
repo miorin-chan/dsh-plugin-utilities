@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "插件页工具",
+    "description": "用快捷键往返插件页，选择默认页签，拖动调整页签顺序。三项功能可分别开关。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

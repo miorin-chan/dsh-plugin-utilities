@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Plugins panel shortcut",
+    "description": "Press Mod+Shift+, to open the Plugins panel, and again to return to the page you left. Change the keys in Settings > Keyboard shortcuts."
+  }
+}

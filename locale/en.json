@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Plugin page tools",
+    "description": "Toggle the Plugins panel with a shortcut, choose its opening tab and arrange tabs. Turn each tool on or off independently.",
+    "detail": "docs/DETAIL.md"
+  }
+}

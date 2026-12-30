@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "owner": "@miorin/dsh-plugin-utilities",
+  "items": [
+    {
+      "id": "surface",
+      "control": "switch",
+      "row": ".",
+      "group": "@miorin/dsh-atlas-profile#plugins",
+      "surface": [
+        "pages"
+      ],
+      "title": {
+        "en": "Plugin page tools",
+        "zh": "插件页工具",
+        "de": "Werkzeuge für Plugins",
+        "es": "Herramientas de complementos",
+        "fr": "Outils du panneau des plugins",
+        "ja": "プラグイン画面のツール",
+        "pt": "Ferramentas do painel de plug-ins",
+        "ru": "Инструменты панели плагинов"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": {
+            "enabled": true
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "panel-toggle",
+      "control": "switch",
+      "row": "./panel-toggle",
+      "group": "@miorin/dsh-atlas-profile#plugins",
+      "surface": [
+        "pages"
+      ],
+      "title": {
+        "de": "Tastenkürzel für den Plugin-Bereich",
+        "en": "Plugins panel shortcut",
+        "es": "Atajo del panel de complementos",
+        "fr": "Raccourci du panneau des plugins",
+        "ja": "プラグインパネルの切り替え",
+        "pt": "Atalho do painel de plug-ins",
+        "ru": "Сочетание клавиш для панели плагинов",
+        "zh": "插件面板快捷键"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": {
+            "enabled": true
+          },
+          "requires": [
+            {
+              "item": "@miorin/dsh-plugin-utilities#surface",
+              "option": "on"
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "entry",
+      "control": "switch",
+      "row": "./entry",
+      "group": "@miorin/dsh-atlas-profile#plugins",
+      "surface": [
+        "pages"
+      ],
+      "title": {
+        "de": "Starttab für Plugins",
+        "en": "Plugins landing page",
+        "es": "Pestaña inicial de complementos",
+        "fr": "Onglet d’accueil des plugins",
+        "ja": "プラグインの開始タブ",
+        "pt": "Aba inicial de plug-ins",
+        "ru": "Стартовая вкладка плагинов",
+        "zh": "插件页入口管理"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": {
+            "enabled": true
+          },
+          "requires": [
+            {
+              "item": "@miorin/dsh-plugin-utilities#surface",
+              "option": "on"
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "tab-order",
+      "control": "switch",
+      "row": "./tab-order",
+      "group": "@miorin/dsh-atlas-profile#plugins",
+      "surface": [
+        "pages"
+      ],
+      "title": {
+        "de": "Reihenfolge der Plugin-Tabs",
+        "en": "Plugin tab order",
+        "es": "Orden de las pestañas de complementos",
+        "fr": "Ordre des onglets de plugins",
+        "ja": "プラグインのタブ順序",
+        "pt": "Ordem das abas de plug-ins",
+        "ru": "Порядок вкладок на странице плагинов",
+        "zh": "插件标签页排序"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": {
+            "enabled": true
+          },
+          "requires": [
+            {
+              "item": "@miorin/dsh-plugin-utilities#surface",
+              "option": "on"
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": {
+            "enabled": false
+          }
+        }
+      ]
+    }
+  ]
+}

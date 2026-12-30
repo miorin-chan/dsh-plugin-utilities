@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { setImmediate } from 'node:timers/promises'
+import { createElement } from 'react'
+import { act, create } from 'react-test-renderer'
+import { createMemoryStorage, createObservableSource, createTestContext, loadClientBundle } from '@miorin/dsh-plugin-test-kit'
+import * as host from '@miorin/dsh-plugin-utilities'
+import * as landing from '@miorin/dsh-plugin-utilities/entry'
+import * as order from '@miorin/dsh-plugin-utilities/tab-order'
+import * as shortcut from '@miorin/dsh-plugin-utilities/panel-toggle'
+
+const { plugin } = loadClientBundle(new URL('../client.js', import.meta.url), {
+  expectedId: '@miorin/dsh-plugin-utilities',
+})
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+test('the native rows expose only active tools and support overlapping reloads', async () => {
+  let route
+  const server = createTestContext({ services: { connection: { fetch: { register(value) {
+    route = value
+    return () => { route = undefined }
+  } } } } })
+  host.apply(server)
+  const read = async () => (await route.fetch(new Request(`http://localhost${route.path}`))).json()
+  const activate = row => server.inject(row.inject, row.apply)
+  assert.equal(route.path, '/api/dsh-plugin-utilities.rows')
+  assert.deepEqual(await read(), [])
+  const first = activate(landing)
+  activate(shortcut)
+  activate(order)
+  const second = activate(landing)
+  first.dispose()
+  assert.deepEqual((await read()).sort(), ['entry', 'panel-toggle', 'tab-order'])
+  second.dispose()
+  assert.deepEqual(await read(), ['panel-toggle', 'tab-order'])
+  await server.dispose()
+  assert.ok(!route)
+})
+
+test('a hot toggle keeps the other editor, shortcut and saved preferences intact', async t => {
+  const panelInfo = createObservableSource({ activePanelId: null })
+  const commands = new Set()
+  const ctx = createTestContext({ services: {
+    layout: { panelInfo },
+    shortcuts: { register(command) { commands.add(command); return () => { commands.delete(command) } } },
+  } })
+  const storage = createMemoryStorage({ '@miorin/dsh-plugin-entry/default-tab': 'installed' })
+  globalThis.window = Object.assign(new EventTarget(), { document: new EventTarget(), localStorage: storage })
+  const release = ctx.locale.register('pluginManager', { en: { installedTab: 'Installed' } })
+  const reconcile = plugin.mountTools(ctx)
+  const rows = ['panel-toggle', 'entry', 'tab-order']
+  reconcile(rows)
+  let tree
+  t.after(async () => {
+    await act(async () => { tree?.unmount() })
+    release()
+    ctx.disposeSync()
+    delete globalThis.window
+    ctx.assertClean([panelInfo])
+  })
+  const config = ctx.slots.require('plugins.bundle.config')
+  await act(async () => { tree = create(createElement(config.component, { view: 'page' })) })
+  const editor = () => tree.root.findAllByProps({ 'data-tab-order': '' })
+  const trigger = () => tree.root.findAllByProps({ 'data-dsh-plugin-entry-trigger': '' })
+  const [original] = editor()
+  const [command] = commands
+  assert.ok(original)
+  assert.equal(command.id, 'plugins.panel.toggle')
+  assert.equal(trigger()[0].props['data-value'], 'installed')
+  await act(async () => reconcile(['panel-toggle', 'tab-order']))
+  assert.equal(trigger().length, 0)
+  assert.ok(editor()[0] === original)
+  assert.ok(commands.has(command))
+  await act(async () => reconcile(['entry']))
+  assert.equal(commands.size, 0)
+  assert.equal(editor().length, 0)
+  assert.equal(trigger()[0].props['data-value'], 'installed')
+  assert.equal(storage.writes, 0)
+})
+
+test('newer snapshots win, an invalid snapshot preserves state and disposal cancels pending work', async t => {
+  const pending = []
+  let changed
+  const panelInfo = createObservableSource({ activePanelId: null })
+  const ctx = createTestContext({ services: {
+    remote: { $on(event, listener) {
+      assert.equal(event, 'plugin-manager/changed')
+      changed = listener
+      return () => { changed = undefined }
+    } },
+    layout: { panelInfo },
+    shortcuts: { register() { return () => {} } },
+  } })
+  globalThis.__DSH_TRANSPORT__ = { fetch(path, { signal }) {
+    assert.equal(path, '/api/dsh-plugin-utilities.rows')
+    return new Promise(resolve => pending.push({ signal, send: data => resolve(Response.json(data)) }))
+  } }
+  t.after(() => { delete globalThis.__DSH_TRANSPORT__ })
+  const warnings = t.mock.method(console, 'warn', () => {})
+  const active = () => ctx.locale.hasNamespace('dsh-plugin-panel-toggle')
+  plugin.apply(ctx)
+  changed()
+  assert.equal(pending[0].signal.aborted, true)
+  assert.equal(pending[1].signal.aborted, false)
+  pending[1].send(['panel-toggle'])
+  await setImmediate()
+  assert.equal(active(), true)
+  pending[0].send([])
+  await setImmediate()
+  assert.equal(active(), true)
+  ctx.emit('connection/reset')
+  pending[2].send(['unknown'])
+  await setImmediate()
+  assert.equal(warnings.mock.callCount(), 1)
+  assert.equal(active(), true)
+  changed()
+  ctx.disposeSync()
+  assert.equal(changed, undefined)
+  assert.equal(pending[3].signal.aborted, true)
+  pending[3].send(['panel-toggle'])
+  await setImmediate()
+  assert.equal(active(), false)
+  ctx.assertClean([panelInfo])
+})

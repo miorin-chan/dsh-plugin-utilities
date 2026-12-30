@@ -1,0 +1,9 @@
+- insert:
+    - id: dsh-plugin-utilities
+      name: '@miorin/dsh-plugin-utilities'
+    - id: dsh-plugin-panel-toggle
+      name: '@miorin/dsh-plugin-utilities/panel-toggle'
+    - id: dsh-plugin-entry
+      name: '@miorin/dsh-plugin-utilities/entry'
+    - id: dsh-plugin-tab-order
+      name: '@miorin/dsh-plugin-utilities/tab-order'

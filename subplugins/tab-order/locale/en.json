@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Plugin tab order",
+    "description": "Reorder the tabs on the Plugins page by dragging, and choose where new tabs appear."
+  }
+}

@@ -17,6 +17,6 @@ export function parseRows(value: unknown): Row[] {
   return value
 }
 
-export function activate(ctx: Context, row: Row): void {
+export function activate(ctx: Pick<Context, 'pluginUtilities' | 'effect'>, row: Row): void {
   ctx.effect(() => ctx.pluginUtilities.activate(row), `plugin utilities: ${row}`)
 }

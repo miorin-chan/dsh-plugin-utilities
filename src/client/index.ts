@@ -14,10 +14,11 @@ declare module '@deepseek-ai/cordis' {
 
 const tools = { 'panel-toggle': panelToggle, entry, 'tab-order': tabOrder } satisfies Record<Row, unknown>
 
-export const inject = ['slots', 'remote']
+export const inject = ['slots', 'remote'] satisfies (keyof Context)[]
+type PluginContext = Pick<Context, (typeof inject)[number] | 'effect' | 'inject' | 'on'>
 
 /** Each active tool has its own Cordis lifetime and service dependencies. */
-export function mountTools(ctx: Context) {
+export function mountTools(ctx: PluginContext) {
   const register = mountSettings(ctx)
   const mounted = new Map<Row, () => void>()
   return (enabled: readonly Row[]) => {
@@ -35,7 +36,7 @@ export function mountTools(ctx: Context) {
   }
 }
 
-export function apply(ctx: Context): void {
+export function apply(ctx: PluginContext): void {
   const reconcile = mountTools(ctx)
   ctx.effect(() => {
     let pending: AbortController | undefined

@@ -41,7 +41,7 @@ function editor(layout: Layout | null, tabs: readonly Tab[], remembered: Readonl
   return { outer, following, labels, ambiguous, live, valid: validIds(ids) }
 }
 
-export function makeSettings({ locale, slots }: Context, store: Preferences, t: Translate) {
+export function makeSettings({ locale, slots }: Pick<Context, 'locale' | 'slots'>, store: Preferences, t: Translate) {
   const subscribe = (listener: () => void) => slots.subscribe('plugins.tab', listener)
   const version = () => slots.getVersion('plugins.tab')
   const language = (listener: () => void) => locale.subscribe(listener)

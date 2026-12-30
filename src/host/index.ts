@@ -6,10 +6,11 @@ import type {} from '../lib/panel-toggle.js'
 import type {} from '../lib/entry.js'
 import type {} from '../lib/tab-order.js'
 
-export const inject = ['connection']
+export const inject = ['connection'] satisfies (keyof Context)[]
+type PluginContext = Pick<Context, (typeof inject)[number] | 'effect' | 'provide'>
 
 /** A subpath row has no client module. Expose only its actual runtime state to the package client. */
-export function apply(ctx: Context): void {
+export function apply(ctx: PluginContext): void {
   const active = new Map<symbol, Row>()
   ctx.provide('pluginUtilities', {
     activate(row) {

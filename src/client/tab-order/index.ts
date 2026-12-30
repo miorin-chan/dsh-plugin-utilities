@@ -21,9 +21,10 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
   }
 }
 
-export const inject = ['locale', 'slots']
+export const inject = ['locale', 'slots'] satisfies (keyof Context)[]
+type PluginContext = Pick<Context, (typeof inject)[number] | 'effect'>
 
-export function apply(ctx: Context, register: RegisterSettings): void {
+export function apply(ctx: PluginContext, register: RegisterSettings): void {
   const store = preferences(() => window.localStorage)
   ctx.effect(() => ctx.locale.register(NS, LABELS), `${NS}: dictionaries`)
   const t = ctx.locale.bind(NS)

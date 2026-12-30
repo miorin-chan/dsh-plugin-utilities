@@ -8,7 +8,7 @@ type Panel = ComponentType<PluginConfigViewProps>
 export type RegisterSettings = (row: SettingsRow, panel: Panel) => () => void
 
 /** One keyed slot per package. Stable keys keep the other editor mounted when a row is toggled. */
-export function mountSettings(ctx: Context): RegisterSettings {
+export function mountSettings(ctx: Pick<Context, 'slots' | 'effect'>): RegisterSettings {
   const listeners = new Set<() => void>()
   let panels = new Map<SettingsRow, Panel>()
   const subscribe = (notify: () => void) => {

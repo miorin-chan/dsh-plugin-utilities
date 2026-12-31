@@ -3,7 +3,9 @@ import { test } from 'node:test'
 import { setImmediate } from 'node:timers/promises'
 import { createElement } from 'react'
 import { act, create } from 'react-test-renderer'
-import { createMemoryStorage, createObservableSource, createTestContext, loadClientBundle } from '@miorin/dsh-plugin-test-kit'
+import {
+  createMemoryStorage, createObservableSource, createTestConfigForm, createTestContext, loadClientBundle,
+} from '@miorin/dsh-plugin-test-kit'
 import * as host from '@miorin/dsh-plugin-utilities'
 import * as landing from '@miorin/dsh-plugin-utilities/entry'
 import * as order from '@miorin/dsh-plugin-utilities/tab-order'
@@ -55,6 +57,7 @@ test('a hot toggle keeps the other editor, shortcut and saved preferences intact
     layout: { panelInfo },
     shortcuts: { register(command) { commands.add(command); return () => { commands.delete(command) } } },
   } })
+  const form = ctx.configForms.register('dsh-plugin-entry', createTestConfigForm({ defaultTab: '' }))
   const storage = createMemoryStorage({ '@miorin/dsh-plugin-entry/default-tab': 'installed' })
   globalThis.window = Object.assign(new EventTarget(), { document: new EventTarget(), localStorage: storage })
   const release = ctx.locale.register('pluginManager', { en: { installedTab: 'Installed' } })
@@ -86,7 +89,10 @@ test('a hot toggle keeps the other editor, shortcut and saved preferences intact
   assert.equal(commands.size, 0)
   assert.equal(editor().length, 0)
   assert.equal(trigger()[0].props['data-value'], 'installed')
-  assert.equal(storage.writes, 0)
+  assert.deepEqual(form.writes, [{
+    kind: 'mutate', expectedRevision: 1, ops: [{ op: 'set', path: ['defaultTab'], value: 'installed' }],
+  }])
+  assert.deepEqual(storage.snapshot(), {})
 })
 
 test('newer snapshots win, an invalid snapshot preserves state and disposal cancels pending work', async t => {
@@ -132,4 +138,52 @@ test('newer snapshots win, an invalid snapshot preserves state and disposal canc
   await setImmediate()
   assert.equal(active(), false)
   ctx.assertClean([panelInfo])
+})
+
+test('the default tab menu waits for the profile and rolls back a refused choice without touching layout', async t => {
+  const panelInfo = createObservableSource({ activePanelId: null })
+  const ctx = createTestContext({ activeLocale: 'en', services: { layout: { panelInfo } }, strictConfigForms: true })
+  const form = ctx.configForms.register('dsh-plugin-entry', createTestConfigForm({ defaultTab: '' }, { status: 'loading' }))
+  const layout = { '@miorin/dsh-plugin-tab-order/layout': '{"order":["installed"]}' }
+  const storage = createMemoryStorage(layout)
+  storage.setBlocked(true)
+  globalThis.window = Object.assign(new EventTarget(), { document: new EventTarget(), localStorage: storage })
+  const release = ctx.locale.register('pluginManager', { en: { installedTab: 'Installed' } })
+  const removeTab = ctx.slots.register({ name: 'plugins.tab', id: 'dsh-atlas-universe', label: 'Universe' }, () => null)
+  plugin.mountTools(ctx)(['entry'])
+  let tree
+  t.after(async () => {
+    await act(async () => { tree?.unmount() })
+    release()
+    removeTab()
+    ctx.disposeSync()
+    delete globalThis.window
+    ctx.assertClean([panelInfo])
+  })
+  const config = ctx.slots.require('plugins.bundle.config')
+  await act(async () => { tree = create(createElement(config.component, { view: 'page' })) })
+  const button = () => tree.root.findAllByProps({ 'data-dsh-plugin-entry-trigger': '' })[0]
+  const chooseInstalled = async () => {
+    await act(async () => button().props.onClick())
+    await act(async () => { tree.root.findAllByProps({ role: 'menuitem' })[0].props.onClick() })
+  }
+  assert.equal(button().props.disabled, true)
+  await act(async () => form.publish({ status: 'ready', writable: false }))
+  assert.equal(button().props.disabled, true)
+  await act(async () => form.setWritable(true))
+  assert.equal(button().props['data-value'], 'dsh-atlas-universe')
+  form.setRejectWrites(true)
+  await chooseInstalled()
+  assert.equal(button().props['data-value'], 'dsh-atlas-universe')
+  assert.ok(tree.root.findAllByProps({ role: 'alert' }).some(el => el.children.includes('Could not save the default tab.')))
+  form.setRejectWrites(false)
+  await chooseInstalled()
+  assert.equal(button().props['data-value'], 'installed')
+  assert.deepEqual(form.getSnapshot().user, { defaultTab: 'installed' })
+  assert.ok(tree.root.findAllByProps({ role: 'status' }).some(el => el.children.includes('Saved')))
+  await act(async () => form.replaceValue({ defaultTab: 'dsh-atlas-universe' }))
+  assert.equal(button().props['data-value'], 'dsh-atlas-universe')
+  assert.ok(!tree.root.findAllByProps({ role: 'status' }).some(el => el.children.includes('Saved')))
+  storage.setBlocked(false)
+  assert.deepEqual(storage.snapshot(), layout)
 })

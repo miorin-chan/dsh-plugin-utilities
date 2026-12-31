@@ -1,47 +1,28 @@
 import type { ILayout, MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
 import { hasAnyModifier } from '@miorin/dsh-client-micro-ui/keyboard'
-import { resolveLocalStorage } from '@miorin/dsh-client-preferences'
+import type { ProfilePreferences } from '@miorin/dsh-client-preferences/profile'
 
 /** Sidebar and initial-entry adapter for DSH. */
 export const INSTALLED = 'installed'
 export const UNIVERSE = 'dsh-atlas-universe'
 const PLUGINS_PANEL = 'plugins' as MainPanelId
-export const STORAGE_KEY = '@miorin/dsh-plugin-entry/default-tab'
 const TABLIST_SELECTOR = '[data-plugin-header-part="tabs"] [role="tablist"]'
 const DETAIL_SELECTOR = '[data-plugin-loading], [data-plugin-detail], [data-plugin-row-detail], [data-plugin-item-detail], [data-plugin-section-detail]'
 
-/** Only an unset preference follows the available tabs. Never persist the inferred default. */
-export function readPreference(storage: () => Storage): string | null {
-  const resolved = resolveLocalStorage(storage)
-  if (!resolved) return INSTALLED
-  try {
-    return resolved.getItem(STORAGE_KEY) || null
-  } catch {
-    return INSTALLED
-  }
-}
-
-export function savePreference(storage: () => Storage, id: string): boolean {
-  const resolved = resolveLocalStorage(storage)
-  if (!resolved) return false
-  try {
-    resolved.setItem(STORAGE_KEY, id)
-    return true
-  } catch {
-    return false
-  }
-}
+export interface EntrySettings { defaultTab: string }
+export type EntryPreference = ProfilePreferences<EntrySettings>
 
 interface LandingOptions {
   panelInfo: ILayout['panelInfo']
   pluginLabel(): string
   navigationLabel(): string
-  targetTab(): string | null
+  preference: EntryPreference
 }
 
 type LandingTrigger =
   | { readonly kind: 'sidebar'; readonly event: MouseEvent; readonly button: Element }
   | { readonly kind: 'initial' }
+  | { readonly kind: 'confirmed'; readonly provisionalId: string }
 
 /**
  * Apply the configured default tab on the sidebar launcher's inactive -> active click
@@ -87,6 +68,7 @@ export function listenForLanding(win: Window, options: LandingOptions): () => vo
           return
         }
         break
+      case 'confirmed':
       case 'initial':
         if (activePanel() !== PLUGINS_PANEL) {
           pending = undefined
@@ -115,10 +97,15 @@ export function listenForLanding(win: Window, options: LandingOptions): () => vo
     const installed = tabs[0]
     if (installed === undefined || !installed.id.endsWith(`-${INSTALLED}`)) return
     if (trigger.kind === 'initial' && installed.getAttribute('aria-selected') !== 'true') return
+    // A late Host reply only refines our own provisional choice, never a manual tab change.
+    if (trigger.kind === 'confirmed' && !tabs.some(tab =>
+      tab.id === trigger.provisionalId && tab.getAttribute('aria-selected') === 'true')) return
     const prefix = installed.id.slice(0, -INSTALLED.length)
-    const targetId = prefix + (options.targetTab() ?? UNIVERSE)
+    const targetId = prefix + (options.preference.getSnapshot().defaultTab || UNIVERSE)
     const desired = tabs.find(tab => tab.id === targetId && !tab.disabled) ?? installed
-    if (!desired.disabled && desired.getAttribute('aria-selected') === 'false') desired.click()
+    if (desired.disabled) return
+    if (!options.preference.isReady()) pending = { kind: 'confirmed', provisionalId: desired.id }
+    if (desired.getAttribute('aria-selected') === 'false') desired.click()
   }
 
   const schedule = (trigger: LandingTrigger) => {
@@ -143,7 +130,7 @@ export function listenForLanding(win: Window, options: LandingOptions): () => vo
     const inPlugins = activePanel() === PLUGINS_PANEL
     if (!inPlugins) {
       wasInPlugins = false
-      if (pending?.kind === 'initial') cancel()
+      if (pending?.kind !== 'sidebar') cancel()
       return
     }
     if (wasInPlugins) return
@@ -153,6 +140,9 @@ export function listenForLanding(win: Window, options: LandingOptions): () => vo
     if (isFirstEntry && pending?.kind !== 'sidebar') schedule({ kind: 'initial' })
   }
 
+  const stop = options.preference.subscribe(() => {
+    if (pending?.kind === 'confirmed' && frame === undefined && options.preference.isReady()) schedule(pending)
+  })
   let unsubscribe: (() => void) | undefined
   try {
     unsubscribe = options.panelInfo.subscribe(onPanelChange)
@@ -162,6 +152,7 @@ export function listenForLanding(win: Window, options: LandingOptions): () => vo
   win.document.addEventListener('click', onClick, true)
   return () => {
     cancel()
+    stop()
     unsubscribe?.()
     win.document.removeEventListener('click', onClick, true)
   }

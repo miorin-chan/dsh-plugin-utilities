@@ -7,11 +7,12 @@ Open Plugins and return with one shortcut, choose a landing tab and arrange tabs
 ## Install or migrate
 
 Remove any of `@miorin/dsh-plugin-panel-toggle`, `@miorin/dsh-plugin-entry` and `@miorin/dsh-plugin-tab-order` first.
-They share row IDs with this bundle.
-Your existing shortcut override and the landing tab and order saved in this browser or desktop app still apply.
+They share row IDs with this bundle. The bundle keeps your shortcut override and local tab order.
+If your DSH profile has no landing tab yet, it imports your previous choice from this browser or desktop app.
 Each tool starts enabled on a fresh install.
 
-Run `pnpm install --frozen-lockfile` in the source checkout.
+For a source checkout, build the linked `../../packages/dsh-client-preferences` package first.
+Run `pnpm install --frozen-lockfile` in this directory.
 In **Plugins → Add plugin**, choose this directory.
 Open **Plugin page tools** and leave its main row on.
 Use the three individual switches to choose the tools you need.
@@ -33,7 +34,8 @@ Use the three individual switches to choose the tools you need.
   **Restore defaults** clears the order, including reserved places for missing tabs.
   Your landing tab stays the same.
 
-Tab settings are local to this browser or desktop app.
+Clients using the same DSH profile share the landing tab.
+Tab order stays local to this browser or desktop app.
 Disabling a tool leaves its saved settings intact.
 For development, run `pnpm test`, `pnpm run check` and `pnpm pack --dry-run` with the target DSH installation available.
 

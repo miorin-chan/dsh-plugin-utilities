@@ -13,11 +13,15 @@ DSH 只为包根加载客户端。三个子路径的宿主行通过 `pluginUtili
 每个启用项在独立的 Cordis 子作用域内注册资源。
 入口和排序共用一个 `plugins.bundle.config` 插槽，按固定顺序展示已开启功能的设置。
 面板快捷键只注册原生命令 `plugins.panel.toggle`。
-浏览器键继续使用 `@miorin/dsh-plugin-entry/default-tab` 和 `@miorin/dsh-plugin-tab-order/layout`。
+入口使用 `dsh-plugin-entry` 子行的 Cordis 字段 `defaultTab`，空字符串表示按当前可用标签页自动选择。
+[`@miorin/dsh-client-preferences/profile`](https://github.com/miorin-chan/dsh-client-preferences)
+从旧浏览器键 `@miorin/dsh-plugin-entry/default-tab` 迁移有效选择。
+排序继续使用本机的 `@miorin/dsh-plugin-tab-order/layout`。
 
 入口监听原生侧栏按钮与 `layout.panelInfo`，通过插件管理页的 `data-plugin-panel`、
 `data-plugin-header-part="tabs"`、标签页角色和按钮 ID 查找目标。
-最多等待两帧，结构不匹配时放弃跳转。
+每次最多等待两帧，结构不匹配时放弃跳转。
+若入口配置稍后才就绪，仅在原临时标签页仍选中且用户没有另行操作时重新定位一次。
 排序通过 `@miorin/dsh-plugin-manager-ui/tab-order` 在原生标签栏上调整显示顺序和键盘操作。
 
 ## 检查

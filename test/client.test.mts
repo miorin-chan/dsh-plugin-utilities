@@ -15,6 +15,16 @@ const { plugin } = loadClientBundle(new URL('../client.js', import.meta.url), {
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
+test('only the entry row exposes the live default tab and keeps automatic selection distinct', () => {
+  for (const row of [host, shortcut, order]) assert.equal(row.Config, undefined)
+  const validate = (input: unknown) => landing.Config['~standard'].validate(input)
+  assert.equal(validate({}).value.defaultTab.get(), '')
+  assert.equal(validate({ defaultTab: 'installed' }).value.defaultTab.get(), 'installed')
+  const rejected = validate({ defaultTab: false })
+  assert.equal(rejected.value, undefined)
+  assert.ok(rejected.issues.some(issue => issue.path.includes('defaultTab')))
+})
+
 test('the native rows expose only active tools and support overlapping reloads', async () => {
   let route
   const server = createTestContext({ services: { connection: { fetch: { register(value) {

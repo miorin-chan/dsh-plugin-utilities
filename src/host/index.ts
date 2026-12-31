@@ -3,7 +3,7 @@ import type {} from '@deepseek-ai/dsh-client-connection'
 import { jsonResponse, registerFetchRoute } from '@miorin/dsh-http-bridge/host'
 import { ROWS_PATH, type Row } from '../lib/rows.js'
 import type {} from '../lib/panel-toggle.js'
-import type {} from '../lib/entry.js'
+import type {} from './entry.js'
 import type {} from '../lib/tab-order.js'
 
 export const inject = ['connection'] satisfies (keyof Context)[]

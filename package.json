@@ -68,10 +68,12 @@
       ]
     },
     "build": {
-      "bundledLib": [
-        "entry.ts"
-      ],
-      "externalRelativeLib": true
+      "extraHostBundles": [
+        {
+          "entry": "src/host/entry.ts",
+          "file": "lib/entry.js"
+        }
+      ]
     }
   },
   "scripts": {

@@ -1,5 +1,5 @@
 import type { ILayout, MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
-import { hasAnyModifier } from '@miorin/dsh-client-micro-ui/keyboard'
+import { hasAnyModifier } from '@miorin/workbench-ui/keyboard'
 import type { ProfilePreferences } from '@miorin/dsh-client-preferences/profile'
 
 /** Sidebar and initial-entry adapter for DSH. */

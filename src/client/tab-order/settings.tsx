@@ -2,7 +2,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-locale/client'
 import type { PluginConfigViewProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import { IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
-import { prefersReducedMotion } from '@miorin/dsh-client-micro-ui/media'
+import { prefersReducedMotion } from '@miorin/workbench-ui/media'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
   type KeyboardEvent, type PointerEvent } from 'react'
 import { autoScroll, followPointer, hitTest, placeRows } from './drag.js'
